@@ -14,11 +14,12 @@ export function getApiOrigin(): string {
  * backend's real origin before rendering.
  *
  * Some existing content also has the upload turned into a plain link
- * (<a href="/api/upload/images/x.webp">/api/upload/images/x.webp</a>)
- * instead of an actual <img> — the relative path couldn't preview inside
- * the editor at insert-time, so it never became a real image element.
- * Detect that exact shape (href and link text are the same image URL) and
- * convert it into a real <img> before resolving URLs.
+ * (<a href="/api/upload/images/x.webp">/api/upload/images/x.webp</a>, or
+ * with a full origin: <a href="https://host/api/upload/images/x.webp">...)
+ * instead of an actual <img> — the path couldn't preview inside the editor
+ * at insert-time, so it never became a real image element. Detect that
+ * exact shape (href and link text are the same image URL, relative or
+ * absolute) and convert it into a real <img> before resolving URLs.
  */
 export function resolveContentUrls(html: string): string {
   if (!html) return html;
@@ -26,7 +27,7 @@ export function resolveContentUrls(html: string): string {
   const origin = getApiOrigin();
 
   const withRealImages = html.replace(
-    /<a\s+href=["'](\/api\/upload\/images\/[^"']+\.(?:webp|png|jpe?g|gif))["'][^>]*>\s*\1\s*<\/a>/gi,
+    /<a\s+href=["']((?:https?:\/\/[^"'/]+)?\/api\/upload\/images\/[^"']+\.(?:webp|png|jpe?g|gif))["'][^>]*>\s*\1\s*<\/a>/gi,
     '<img src="$1" alt="" />'
   );
 

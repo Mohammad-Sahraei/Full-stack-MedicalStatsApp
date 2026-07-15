@@ -151,19 +151,22 @@ textarea {
     max-width: 100%;
     overflow-x: auto;
     margin: $space-md 0;
-    // Scroll-position math for RTL containers is inconsistently implemented
-    // across browsers (some expect scrollLeft to go negative, others don't),
-    // which was letting an overflowing table expand the page's layout
-    // viewport instead of scrolling cleanly within this wrapper. Keeping the
-    // SCROLL CONTAINER itself ltr sidesteps that inconsistency; the table's
-    // own direction is set back to rtl below so column order and text flow
-    // still read correctly for Persian content.
-    direction: ltr;
+    border: 1px solid $color-border;
+    border-radius: $radius-md;
+    // Forcing this wrapper to ltr while the table inside stayed rtl (to
+    // dodge old cross-browser scrollLeft inconsistencies for RTL containers)
+    // meant the initial, unscrolled view showed scrollLeft 0 — the wrapper's
+    // own left edge — which for an RTL table is its LAST column, not its
+    // first. Students landed on the tail end of every wide table instead of
+    // the start. Modern engines now agree on RTL scrollLeft behavior, so the
+    // wrapper can inherit the page's rtl direction like everything else and
+    // correctly start scrolled to its (visually rightmost) first column.
   }
 
   table {
-    direction: rtl;
     border-collapse: collapse;
+    width: 100%;
+    background: $color-surface;
   }
 
   th,
