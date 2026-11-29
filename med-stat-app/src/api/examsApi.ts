@@ -30,6 +30,11 @@ export interface Exam {
   questions?: ExamQuestion[];
 }
 
+export interface ExamOptionEntry {
+  key: ExamOptionLetter;
+  text: string;
+}
+
 export interface ExamQuestion {
   id: number;
   exam_id?: number;
@@ -38,6 +43,13 @@ export interface ExamQuestion {
   option_b: string;
   option_c: string;
   option_d: string;
+
+  /**
+   * ترتیب نمایش گزینه‌ها؛ فقط برای دانشجو و به‌صورت رندوم (بر اساس شناسه‌ی
+   * دانشجو و شماره‌ی تلاش) از سرور می‌آید. اگر نیامد (مثلاً پاسخ قدیمی
+   * کش‌شده)، UI به ترتیب ثابت A/B/C/D برمی‌گردد.
+   */
+  options?: ExamOptionEntry[];
 
   /**
    * correct_option ممکن است برای student مخفی باشد.

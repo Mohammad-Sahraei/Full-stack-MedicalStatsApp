@@ -169,6 +169,13 @@
   gap: $space-md;
 }
 
+.saved-highlights-card {
+  width: 100%;
+  font-family: inherit;
+  text-align: right;
+  cursor: pointer;
+}
+
 .section-title {
   display: flex;
   align-items: center;

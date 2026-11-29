@@ -4,6 +4,46 @@
   cursor: pointer;
 }
 
+.rich-content .ltr-formula {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+.rich-content mark.student-highlight {
+  background: #fff1a8;
+  color: inherit;
+  border-radius: 2px;
+  padding: 0 1px;
+}
+
+.rich-content-save-highlight {
+  position: fixed;
+  z-index: 500;
+  transform: translateX(-50%);
+
+  display: flex;
+  align-items: center;
+  gap: 6px;
+
+  padding: 8px 14px;
+  border: none;
+  border-radius: 999px;
+
+  background: $color-primary;
+  color: #fff;
+  font-size: 0.85rem;
+  white-space: nowrap;
+  box-shadow: $shadow-md;
+  cursor: pointer;
+  @include smooth-transition;
+
+  &:hover {
+    filter: brightness(1.08);
+  }
+
+  animation: rich-image-download-in 0.12s ease;
+}
+
 .rich-content-image-download {
   position: fixed;
   z-index: 500;

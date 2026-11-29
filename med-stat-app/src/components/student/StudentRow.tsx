@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { ChevronDown, UserCircle } from "lucide-react";
+import FaNum from "../common/FaNum";
 import "./StudentRow.scss";
 
 interface LessonBreakdown {
@@ -35,7 +36,7 @@ export default function StudentScoreRow({
           <UserCircle size={30} />
           <div>
             <h4 className="student-name">{name}</h4>
-            <span className="student-number">{studentNumber}</span>
+            <span className="student-number"><FaNum value={studentNumber} /></span>
           </div>
         </div>
 
@@ -53,7 +54,7 @@ export default function StudentScoreRow({
               <div className="lesson-breakdown-header">
                 <span>{lesson.lesson_title}</span>
                 <span className="lesson-percentage">
-                  {lesson.progress_percentage}%
+                  <FaNum value={lesson.progress_percentage} />%
                 </span>
               </div>
 
@@ -69,7 +70,7 @@ export default function StudentScoreRow({
                       <div className="lesson-exam-row" key={exam.exam_id}>
                         <span className="exam-name">{exam.exam_title}</span>
                         <span className={`exam-status ${passed ? "pass" : "fail"}`}>
-                          {exam.score}%
+                          <FaNum value={exam.score} />%
                         </span>
                       </div>
                     );

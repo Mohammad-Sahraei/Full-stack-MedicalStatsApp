@@ -1,3 +1,5 @@
+import random
+
 from flask import Blueprint, request, jsonify
 from flask_jwt_extended import jwt_required, get_jwt, get_jwt_identity
 from app.routes.auth import role_required
@@ -7,6 +9,40 @@ from app.utils import is_lesson_completed_by_student
 exams_bp = Blueprint('exams', __name__)
 
 MAX_EXAM_ATTEMPTS = 3
+
+
+def _exam_rng(exam_id, student_id, attempt_index):
+    """
+    Deterministic RNG seeded from (exam, student, attempt). Same attempt
+    always reshuffles to the same order (so a mid-attempt page refresh
+    doesn't reorder questions under the student), but each new attempt
+    (attempt_index bumps once a submission is recorded) and each student
+    gets an independent shuffle.
+    """
+    seed = exam_id * 1_000_003 + student_id * 1009 + attempt_index
+    return random.Random(seed)
+
+
+def _shuffle_exam_data_for_student(data, exam_id, student_id, attempt_index):
+    """Reorders question and option order in-place in an exam.to_dict() result."""
+    rng = _exam_rng(exam_id, student_id, attempt_index)
+
+    questions = data.get('questions') or []
+    rng.shuffle(questions)
+
+    # Iterate in a stable order (by question id) so each question's option
+    # shuffle doesn't depend on how the question list itself was shuffled.
+    for q in sorted(questions, key=lambda item: item['id']):
+        options = [
+            {'key': 'A', 'text': q.get('option_a', '')},
+            {'key': 'B', 'text': q.get('option_b', '')},
+            {'key': 'C', 'text': q.get('option_c', '')},
+            {'key': 'D', 'text': q.get('option_d', '')},
+        ]
+        rng.shuffle(options)
+        q['options'] = options
+
+    return data
 
 
 def get_exam_eligibility(exam, student_id):
@@ -122,12 +158,16 @@ def get_exam(exam_id):
     user_id = claims.get('user_id')
     include_answers = role in ['professor', 'admin']
 
+    data = exam.to_dict(include_answers=include_answers)
+
     if role == 'student':
-        locked, lock_reason, _ = get_exam_eligibility(exam, user_id)
+        locked, lock_reason, attempts_used = get_exam_eligibility(exam, user_id)
         if locked:
             return jsonify({'error': _lock_message(lock_reason), 'lock_reason': lock_reason}), 403
 
-    return jsonify(exam.to_dict(include_answers=include_answers)), 200
+        data = _shuffle_exam_data_for_student(data, exam.id, user_id, attempts_used)
+
+    return jsonify(data), 200
 
 
 @exams_bp.route('', methods=['POST'])

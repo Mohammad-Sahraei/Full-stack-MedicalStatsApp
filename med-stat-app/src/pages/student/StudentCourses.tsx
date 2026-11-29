@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { Search, Loader2, AlertCircle } from "lucide-react";
 import CourseCard from "../../components/course/CourseCard";
 import { getStudentProgress } from "../../api/lessonsApi";
+import { toPersianDigits } from "../../utils/persianDigits";
 import "./StudentCourses.scss";
 
 interface CourseProgress {
@@ -82,7 +83,7 @@ export default function StudentCourses() {
                         <CourseCard
                             key={course.lesson_id}
                             title={course.lesson_title}
-                            description={`${course.completed_sections_count} از ${course.total_sections} بخش تکمیل‌شده`}
+                            description={`${toPersianDigits(course.completed_sections_count)} از ${toPersianDigits(course.total_sections)} بخش تکمیل‌شده`}
                             progress={course.progress_percentage}
                             onClick={() => navigate(`/student/home/${course.lesson_id}`)}
                         />

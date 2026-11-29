@@ -112,8 +112,4 @@ export const JALALI_MONTH_NAMES = [
 
 export const JALALI_WEEKDAY_LABELS = ["ش", "ی", "د", "س", "چ", "پ", "ج"];
 
-const PERSIAN_DIGITS = ["۰", "۱", "۲", "۳", "۴", "۵", "۶", "۷", "۸", "۹"];
-
-export function toPersianDigits(value: number | string): string {
-  return String(value).replace(/[0-9]/g, (digit) => PERSIAN_DIGITS[Number(digit)]);
-}
+export { toPersianDigits } from "./persianDigits";

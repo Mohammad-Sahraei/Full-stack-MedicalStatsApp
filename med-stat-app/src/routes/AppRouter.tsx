@@ -31,6 +31,7 @@ import StudentProfile from "../pages/student/StudentProfile";
 import StudentExams from "../pages/student/StudentExams";
 import StudentTakeExam from "../pages/student/StudentTakeExam";
 import StudentExamReview from "../pages/student/StudentExamReview";
+import StudentSavedHighlights from "../pages/student/StudentSavedHighlights";
 
 import RequireRole from "./RequireRole";
 import ThemeRouteSync from "./ThemeRouteSync";
@@ -97,6 +98,7 @@ const router = createBrowserRouter(
 
                 <Route path="downloads" element={<StudentDownloads />} handle={{ title: "دانلودها", hideBack: true }} />
                 <Route path="profile" element={<StudentProfile />} handle={{ title: "پروفایل", hideBack: true }} />
+                <Route path="saved" element={<StudentSavedHighlights />} handle={{ title: "ذخیره‌شده‌ها" }} />
 
                 <Route index element={<Navigate to="courses" />} />
             </Route>

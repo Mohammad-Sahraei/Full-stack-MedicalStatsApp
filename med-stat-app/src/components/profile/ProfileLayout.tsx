@@ -9,6 +9,7 @@ import {
   UserCircle,
   Moon,
   Sun,
+  Bookmark,
 } from "lucide-react";
 import { AuthContext } from "../../context/AuthContext";
 import { useTheme } from "../../context/ThemeContext";
@@ -31,6 +32,9 @@ interface Props {
   fields: Field[];
   userData: any;
   handleChange: (key: string, value: string) => void;
+
+  /** Students only: shows a card linking to their saved highlighted sections. */
+  showSavedHighlights?: boolean;
 }
 
 export default function ProfileLayout({
@@ -41,6 +45,7 @@ export default function ProfileLayout({
   fields,
   userData,
   handleChange,
+  showSavedHighlights = false,
 }: Props) {
   const navigate = useNavigate();
   const auth = useContext(AuthContext);
@@ -103,6 +108,21 @@ export default function ProfileLayout({
 
         <IranianCalendar />
       </div>
+
+      {/* Saved highlights */}
+
+      {showSavedHighlights && (
+        <button
+          type="button"
+          className="calendar-card saved-highlights-card"
+          onClick={() => navigate("/student/saved")}
+        >
+          <div className="section-title">
+            <Bookmark size={18} />
+            <h3>ذخیره‌شده‌ها</h3>
+          </div>
+        </button>
+      )}
 
       {/* Settings */}
 

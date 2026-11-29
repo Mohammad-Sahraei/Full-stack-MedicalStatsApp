@@ -4,6 +4,8 @@ import { ClipboardList, Loader2, AlertCircle, History, Lock, Eye } from "lucide-
 import { getExams, getExamSubmissions } from "../../api/examsApi";
 import type { Exam, ExamSubmission } from "../../api/examsApi";
 import { useToast } from "../../context/ToastContext";
+import { toPersianDigits } from "../../utils/persianDigits";
+import FaNum from "../../components/common/FaNum";
 import "./StudentExams.scss";
 
 export default function StudentExams() {
@@ -66,7 +68,7 @@ export default function StudentExams() {
     const map = new Map<number, string>();
     for (const exam of exams) {
       if (!map.has(exam.lesson_id)) {
-        map.set(exam.lesson_id, exam.lesson_title || `فصل شماره ${exam.lesson_id}`);
+        map.set(exam.lesson_id, exam.lesson_title || `فصل شماره ${toPersianDigits(exam.lesson_id)}`);
       }
     }
     return Array.from(map.entries()).map(([id, title]) => ({ id, title }));
@@ -176,9 +178,9 @@ export default function StudentExams() {
                     <h2>{exam.title}</h2>
 
                     <div className="exam-badge-row">
-                      <span>فصل: {exam.lesson_title || exam.lesson_id}</span>
+                      <span>فصل: {exam.lesson_title || <FaNum value={exam.lesson_id} />}</span>
                       {typeof exam.attempts_used === "number" && (
-                        <span>تلاش‌ها: {attemptsUsed} از {maxAttempts}</span>
+                        <span>تلاش‌ها: <FaNum value={attemptsUsed} /> از <FaNum value={maxAttempts} /></span>
                       )}
                     </div>
 
@@ -200,7 +202,7 @@ export default function StudentExams() {
                     ) : (
                       bestScore != null && (
                         <span className="exam-last-score">
-                          بهترین نمره: {Math.round(bestScore)}٪
+                          بهترین نمره: <FaNum value={Math.round(bestScore)} />٪
                         </span>
                       )
                     )}
@@ -242,11 +244,11 @@ export default function StudentExams() {
               {sortedSubmissions.map((sub) => (
                 <div key={sub.id} className="exam-history-row">
                   <span className="exam-history-name">
-                    {sub.exam_title || `آزمون شماره ${sub.exam_id}`}
+                    {sub.exam_title || `آزمون شماره ${toPersianDigits(sub.exam_id)}`}
                   </span>
 
                   <span className="exam-history-score">
-                    {Math.round(sub.score ?? 0)}٪
+                    <FaNum value={Math.round(sub.score ?? 0)} />٪
                   </span>
 
                   {sub.submitted_at && (

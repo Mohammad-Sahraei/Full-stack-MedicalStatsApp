@@ -1,14 +1,18 @@
 import { useEffect, useState } from "react";
 import { ArrowLeft } from "lucide-react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, useLocation } from "react-router-dom";
 
 import {
   getLessonSections,
   getLessons,
   markSectionCompleted,
+  getStudentProgress,
 } from "../../api/lessonsApi";
+import { createHighlight } from "../../api/highlightsApi";
 import { resolveContentUrls } from "../../utils/richContent";
 import RichContentViewer from "../../components/richcontent/RichContentViewer";
+import { useToast } from "../../context/ToastContext";
+import FaNum from "../../components/common/FaNum";
 
 import "./StudentHome.scss";
 
@@ -28,6 +32,8 @@ interface Lesson {
 export default function StudentHome() {
   const { lessonId } = useParams<{ lessonId: string }>();
   const navigate = useNavigate();
+  const location = useLocation();
+  const { showToast } = useToast();
 
   const [sections, setSections] = useState<Section[]>([]);
   const [lessonTitle, setLessonTitle] = useState("");
@@ -51,8 +57,42 @@ export default function StudentHome() {
         let currentLessonId = lessonId;
 
         if (!lessonId) {
-          const firstLesson = lessons[0];
-          navigate(`/student/home/${firstLesson.id}`, { replace: true });
+          // Resume at the first lesson that still has an incomplete section;
+          // if every lesson is fully completed, reopen the last lesson
+          // (its section view then lands on its last section, not the start).
+          let resumeLesson = lessons[0];
+          try {
+            const progress = await getStudentProgress();
+            const progressByLesson = new Map<
+              number,
+              { lesson_id: number; next_section_id: number | null }
+            >(progress.map((p: { lesson_id: number; next_section_id: number | null }) => [
+              p.lesson_id,
+              p,
+            ]));
+            const nextLesson = lessons.find((l) => {
+              const p = progressByLesson.get(l.id);
+              return !p || p.next_section_id != null;
+            });
+            resumeLesson = nextLesson ?? lessons[lessons.length - 1];
+
+            // Every lesson is fully completed — tell the section view below
+            // to land on the last section instead of the first. This only
+            // applies to this "resume where I left off" entry point; opening
+            // a course directly (e.g. from "My Courses") still starts at the
+            // first section, same as before.
+            if (!nextLesson) {
+              navigate(`/student/home/${resumeLesson.id}`, {
+                replace: true,
+                state: { landOnLastSection: true },
+              });
+              return;
+            }
+          } catch (error) {
+            console.error("Failed to load progress, defaulting to first lesson:", error);
+          }
+
+          navigate(`/student/home/${resumeLesson.id}`, { replace: true });
           return;
         }
 
@@ -78,11 +118,28 @@ export default function StudentHome() {
           (section) => !section.completed
         );
 
+        const landOnLastSection = Boolean(
+          (location.state as { landOnLastSection?: boolean } | null)
+            ?.landOnLastSection
+        );
+
         if (firstIncompleteIndex !== -1) {
           setCurrentIndex(firstIncompleteIndex);
+        } else if (landOnLastSection) {
+          // Arrived here via the "resume where I left off" redirect with
+          // every lesson completed — reopen the last section instead of
+          // restarting from the beginning.
+          setCurrentIndex(sorted.length - 1);
+
+          const lessonIndex = lessons.findIndex(
+            (l) => l.id === Number(currentLessonId)
+          );
+          const isLastLesson =
+            lessonIndex !== -1 && lessonIndex === lessons.length - 1;
+          setCourseFinished(isLastLesson);
         } else {
-          // Every section is already completed — "review again" restarts
-          // from the beginning rather than reopening the last section.
+          // Opened directly (e.g. from "My Courses") — start from the
+          // beginning for review, same as before.
           setCurrentIndex(0);
         }
       } catch (error) {
@@ -145,6 +202,16 @@ export default function StudentHome() {
 
   const currentSection = sections[currentIndex];
 
+  const handleSaveHighlight = async (text: string) => {
+    try {
+      await createHighlight(currentSection.id, text);
+      showToast("این بخش در «ذخیره‌شده‌ها» ذخیره شد", "success");
+    } catch (err) {
+      console.error("Failed to save highlight:", err);
+      showToast("ذخیره این بخش با خطا مواجه شد", "error");
+    }
+  };
+
   return (
     <div className="student-home-page">
       <div className="lesson-content">
@@ -153,13 +220,15 @@ export default function StudentHome() {
             {lessonTitle}
             <span className="section-counter">
               {" "}
-              (بخش {currentIndex + 1})
+              (بخش <FaNum value={currentIndex + 1} />)
             </span>
           </h2>
 
           <RichContentViewer
             className="section-content"
             html={resolveContentUrls(currentSection.body_content)}
+            enableHighlight
+            onSaveHighlight={handleSaveHighlight}
           />
         </div>
       </div>

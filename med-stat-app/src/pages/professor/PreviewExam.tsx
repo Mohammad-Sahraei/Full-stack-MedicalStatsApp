@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { getExamById } from "../../api/examsApi";
+import FaNum from "../../components/common/FaNum";
+import TextWithFormatting from "../../components/common/TextWithFormatting";
 import "./PreviewExam.scss";
 
 export default function PreviewExam() {
@@ -52,7 +54,7 @@ export default function PreviewExam() {
       <header className="preview-header">
         <div className="header-info">
           <h2>{exam.title}</h2>
-          <span className="badge">{exam.questions.length} سوال</span>
+          <span className="badge"><FaNum value={exam.questions.length} /> سوال</span>
         </div>
       </header>
 
@@ -63,10 +65,10 @@ export default function PreviewExam() {
           return (
             <div key={q.id} className="q-card">
               <div className="q-header">
-                <span className="q-number">سوال {i + 1}</span>
+                <span className="q-number">سوال <FaNum value={i + 1} /></span>
               </div>
 
-              <p className="q-text">{q.question_text}</p>
+              <p className="q-text"><TextWithFormatting text={q.question_text} /></p>
 
               <div className="options-group">
                 {options.map((opt: string, idx: number) => {
@@ -86,7 +88,7 @@ export default function PreviewExam() {
                     >
                       <span className="opt-label">{optionLetter}</span>
 
-                      <span className="opt-text">{opt}</span>
+                      <span className="opt-text"><TextWithFormatting text={opt} /></span>
 
                       {isCorrect && (
                         <span className="correct-tag">پاسخ صحیح ✓</span>
@@ -99,7 +101,7 @@ export default function PreviewExam() {
               {q.explanation && (
                 <div className="q-explanation">
                   <span className="q-explanation-label">توضیح پاسخ:</span>
-                  <p>{q.explanation}</p>
+                  <p><TextWithFormatting text={q.explanation} /></p>
                 </div>
               )}
             </div>

@@ -1,3 +1,4 @@
+import FaNum from "../common/FaNum";
 import "./CourseCard.scss";
 
 interface CourseCardProps {
@@ -26,7 +27,7 @@ export default function CourseCard({
         <h3 className="course-card-title">{title}</h3>
 
         <span className="course-card-progress-number">
-          {progress}%
+          <FaNum value={progress} />%
         </span>
       </div>
 

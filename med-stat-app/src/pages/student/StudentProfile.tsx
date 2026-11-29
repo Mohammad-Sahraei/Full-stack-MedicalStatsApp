@@ -104,6 +104,7 @@ export default function StudentProfile() {
         isEditing={isEditing}
         toggleEdit={toggleEdit}
         handleChange={handleChange}
+        showSavedHighlights
       />
     </>
   );

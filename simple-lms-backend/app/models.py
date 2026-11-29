@@ -259,6 +259,38 @@ class SectionProgress(db.Model):
         }
 
 
+class SectionHighlight(db.Model):
+    """
+    A student-saved highlight: a snippet of text they selected inside a
+    section, kept alongside a reference to the whole section so the
+    student's "saved items" profile page can show the full section with
+    that snippet marked, not just the bare snippet.
+    """
+    __tablename__ = 'section_highlights'
+
+    id = db.Column(db.Integer, primary_key=True)
+    student_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
+    section_id = db.Column(db.Integer, db.ForeignKey('sections.id'), nullable=False)
+    highlighted_text = db.Column(db.Text, nullable=False)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+    student = db.relationship('User', backref=db.backref('section_highlights', lazy=True))
+    section = db.relationship('Section', backref=db.backref('highlights', lazy=True, cascade='all, delete-orphan'))
+
+    def to_dict(self):
+        return {
+            'id': self.id,
+            'student_id': self.student_id,
+            'section_id': self.section_id,
+            'section_title': self.section.title if self.section else None,
+            'lesson_id': self.section.lesson_id if self.section else None,
+            'lesson_title': self.section.lesson.title if self.section and self.section.lesson else None,
+            'body_content': self.section.body_content if self.section else None,
+            'highlighted_text': self.highlighted_text,
+            'created_at': self.created_at.isoformat() if self.created_at else None,
+        }
+
+
 class Notification(db.Model):
     """
     A professor-authored message pinned to a specific calendar date. One

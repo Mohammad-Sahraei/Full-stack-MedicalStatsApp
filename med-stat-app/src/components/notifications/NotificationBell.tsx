@@ -67,7 +67,7 @@ export default function NotificationBell() {
         <Bell size={20} />
         {unreadCount > 0 && (
           <span className="notification-bell-badge">
-            {unreadCount > 9 ? "9+" : unreadCount}
+            {unreadCount > 9 ? "۹+" : toPersianDigits(unreadCount)}
           </span>
         )}
       </button>

@@ -26,6 +26,7 @@ def create_app():
     from app.routes.progress import progress_bp
     from app.routes.resources import resources_bp
     from app.routes.notifications import notifications_bp
+    from app.routes.highlights import highlights_bp
 
     app.register_blueprint(auth_bp, url_prefix='/api/auth')
     app.register_blueprint(upload_bp, url_prefix='/api/upload')
@@ -34,6 +35,7 @@ def create_app():
     app.register_blueprint(progress_bp, url_prefix='/api/progress')
     app.register_blueprint(resources_bp, url_prefix='/api/resources')
     app.register_blueprint(notifications_bp, url_prefix='/api/notifications')
+    app.register_blueprint(highlights_bp, url_prefix='/api/highlights')
     
     with app.app_context():
         db.create_all()

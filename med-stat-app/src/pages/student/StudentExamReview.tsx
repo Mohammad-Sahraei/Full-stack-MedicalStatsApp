@@ -4,6 +4,8 @@ import { AlertCircle, CheckCircle2, Loader2, XCircle } from "lucide-react";
 
 import { getExamReview } from "../../api/examsApi";
 import type { ExamOptionLetter, ExamReview } from "../../api/examsApi";
+import FaNum from "../../components/common/FaNum";
+import TextWithFormatting from "../../components/common/TextWithFormatting";
 
 import "./StudentExamReview.scss";
 
@@ -90,7 +92,7 @@ export default function StudentExamReview() {
           </div>
 
           <div className="review-score-badge">
-            نمره: {Math.round(review.score)}٪
+            نمره: <FaNum value={Math.round(review.score)} />٪
           </div>
         </header>
 
@@ -98,7 +100,7 @@ export default function StudentExamReview() {
           {review.questions.map((question, index) => (
             <article key={question.id} className="review-question-card">
               <div className="question-top">
-                <span className="question-number">سوال {index + 1}</span>
+                <span className="question-number">سوال <FaNum value={index + 1} /></span>
 
                 <span
                   className={`correctness-badge ${
@@ -117,7 +119,7 @@ export default function StudentExamReview() {
                 </span>
               </div>
 
-              <h2>{question.question_text}</h2>
+              <h2><TextWithFormatting text={question.question_text} /></h2>
 
               <div className="options-list">
                 {(["A", "B", "C", "D"] as ExamOptionLetter[]).map((opt) => {
@@ -145,7 +147,7 @@ export default function StudentExamReview() {
                   return (
                     <div key={opt} className={classNames}>
                       <span className="option-letter">{opt}</span>
-                      <span className="option-text">{text}</span>
+                      <span className="option-text"><TextWithFormatting text={text} /></span>
 
                       {isSelected && (
                         <span className="option-tag">پاسخ شما</span>
@@ -162,7 +164,7 @@ export default function StudentExamReview() {
               {!question.is_correct && question.explanation && (
                 <div className="question-explanation">
                   <span className="question-explanation-label">توضیح پاسخ:</span>
-                  <p>{question.explanation}</p>
+                  <p><TextWithFormatting text={question.explanation} /></p>
                 </div>
               )}
             </article>

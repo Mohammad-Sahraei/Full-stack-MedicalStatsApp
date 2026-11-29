@@ -23,13 +23,18 @@ import type {
 
 import { AuthContext } from "../../context/AuthContext";
 import { useConfirm } from "../../context/ConfirmContext";
+import { toPersianDigits } from "../../utils/persianDigits";
+import FaNum from "../../components/common/FaNum";
+import TextWithFormatting from "../../components/common/TextWithFormatting";
 
 import "./StudentTakeExam.scss";
 
 function formatDuration(totalSeconds: number) {
   const minutes = Math.floor(totalSeconds / 60);
   const seconds = totalSeconds % 60;
-  return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+  return toPersianDigits(
+    `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`
+  );
 }
 
 export default function StudentTakeExam() {
@@ -113,7 +118,7 @@ export default function StudentTakeExam() {
 
     if (unansweredCount > 0) {
       const confirmed = await confirm(
-        `شما به ${unansweredCount} سوال پاسخ نداده‌اید. آیا مطمئن هستید که می‌خواهید آزمون را ارسال کنید؟`,
+        `شما به ${toPersianDigits(unansweredCount)} سوال پاسخ نداده‌اید. آیا مطمئن هستید که می‌خواهید آزمون را ارسال کنید؟`,
         { confirmText: "ارسال آزمون", cancelText: "انصراف" }
       );
 
@@ -328,12 +333,13 @@ export default function StudentTakeExam() {
           {result ? (
             <>
               <p className="result-detail">
-                {result.correct_count} پاسخ صحیح از {result.total_questions}
+                <FaNum value={result.correct_count ?? 0} /> پاسخ صحیح از{" "}
+                <FaNum value={result.total_questions ?? 0} />
               </p>
 
               {typeof result.best_score === "number" && (
                 <p className="result-meta">
-                  بهترین نمره شما در این آزمون: {Math.round(result.best_score)}٪
+                  بهترین نمره شما در این آزمون: <FaNum value={Math.round(result.best_score)} />٪
                 </p>
               )}
             </>
@@ -380,32 +386,35 @@ export default function StudentTakeExam() {
                 />
               </svg>
 
-              <div className="percent-text">{percent}%</div>
+              <div className="percent-text"><FaNum value={percent} />%</div>
             </div>
 
             <p className="result-detail">
-              {result.correct_count} پاسخ صحیح از {result.total_questions}
+              <FaNum value={result.correct_count ?? 0} /> پاسخ صحیح از{" "}
+              <FaNum value={result.total_questions ?? 0} />
             </p>
           </div>
 
           {typeof result.correct_count === "number" &&
             typeof result.total_questions === "number" && (
               <p className="result-meta">
-                تعداد پاسخ‌های غلط: {result.total_questions - result.correct_count}
+                تعداد پاسخ‌های غلط: <FaNum value={result.total_questions - result.correct_count} />
               </p>
             )}
 
           {typeof result.best_score === "number" && (
             <p className="result-meta">
-              بهترین نمره شما در این آزمون: {Math.round(result.best_score)}٪
+              بهترین نمره شما در این آزمون: <FaNum value={Math.round(result.best_score)} />٪
             </p>
           )}
 
           {typeof result.attempts_remaining === "number" && (
             <p className="result-meta">
-              {result.attempts_remaining > 0
-                ? `تلاش‌های باقی‌مانده: ${result.attempts_remaining}`
-                : "تلاش‌های مجاز شما برای این آزمون به پایان رسید"}
+              {result.attempts_remaining > 0 ? (
+                <>تلاش‌های باقی‌مانده: <FaNum value={result.attempts_remaining} /></>
+              ) : (
+                "تلاش‌های مجاز شما برای این آزمون به پایان رسید"
+              )}
             </p>
           )}
 
@@ -462,10 +471,10 @@ export default function StudentTakeExam() {
         <section className="exam-progress-card">
           <div className="progress-info">
             <span>
-              پاسخ داده‌شده: {answeredCount} از {totalQuestions}
+              پاسخ داده‌شده: <FaNum value={answeredCount} /> از <FaNum value={totalQuestions} />
             </span>
 
-            <strong>{progress}%</strong>
+            <strong><FaNum value={progress} />%</strong>
           </div>
 
           <div className="progress-bar">
@@ -488,7 +497,7 @@ export default function StudentTakeExam() {
               <article key={question.id} className="question-card">
                 <div className="question-top">
                   <span className="question-number">
-                    سوال {index + 1}
+                    سوال <FaNum value={index + 1} />
                   </span>
 
                   {selectedAnswer && (
@@ -498,19 +507,23 @@ export default function StudentTakeExam() {
                   )}
                 </div>
 
-                <h2>{question.question_text}</h2>
+                <h2><TextWithFormatting text={question.question_text} /></h2>
 
                 <div className="options-list">
-                  {(["A","B","C","D"] as ExamOptionLetter[]).map((opt) => {
-                    const text =
-                      opt === "A"
-                        ? question.option_a
-                        : opt === "B"
-                        ? question.option_b
-                        : opt === "C"
-                        ? question.option_c
-                        : question.option_d;
-
+                  {(
+                    question.options ??
+                    (["A", "B", "C", "D"] as ExamOptionLetter[]).map((key) => ({
+                      key,
+                      text:
+                        key === "A"
+                          ? question.option_a
+                          : key === "B"
+                          ? question.option_b
+                          : key === "C"
+                          ? question.option_c
+                          : question.option_d,
+                    }))
+                  ).map(({ key: opt, text }) => {
                     return (
                       <label
                         key={opt}
@@ -527,7 +540,7 @@ export default function StudentTakeExam() {
 
                         <span className="custom-radio" />
                         <span className="option-letter">{opt}</span>
-                        <span className="option-text">{text}</span>
+                        <span className="option-text"><TextWithFormatting text={text} /></span>
                       </label>
                     );
                   })}
@@ -539,9 +552,9 @@ export default function StudentTakeExam() {
 
         <footer className="exam-submit-footer">
           <div>
-            <strong>{answeredCount}</strong>
+            <strong><FaNum value={answeredCount} /></strong>
             <span> سوال از </span>
-            <strong>{totalQuestions}</strong>
+            <strong><FaNum value={totalQuestions} /></strong>
             <span> پاسخ داده شده</span>
           </div>
 
